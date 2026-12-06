@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SS400 GMAW 용융부 단면 형상 예측 · GPR &amp; ANN</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<main>
+  <h1>SS400 GMAW 용융부 단면 형상 예측 · GPR &amp; ANN</h1>
+  <p class="lead">전류 I · 용접속도 v · 단면 위치 x → 36개 학습 위치의 Bézier 제어점 예측(GPR 또는 ANN) → 위치 방향 PCHIP 보간 → 대칭 3차 Bézier 단면 복원. 두 모델 모두 이 페이지 안에서 직접 계산합니다.</p>
+
+  <div class="grid">
+    <section id="panel" aria-label="공정조건">
+      <h2>공정조건</h2>
+      <div id="controls"></div>
+
+      <h3>FEM 비교용 시험 단면 불러오기</h3>
+      <div class="loader">
+        <label>시험 케이스 <select id="fem-case"></select></label>
+        <label>평가 위치 x <select id="fem-x"></select></label>
+        <button type="button" id="fem-load">슬라이더에 불러오기</button>
+      </div>
+      <small id="fem-case-info"></small>
+
+      <h3>표시</h3>
+      <label class="check"><input type="checkbox" id="show-fem" checked> FEM 해석 단면 표시</label>
+      <label class="check"><input type="checkbox" id="show-cp"> Bézier 제어점 표시</label>
+    </section>
+
+    <section id="plot-section" aria-label="1703 K 용융 경계">
+      <div class="plot-head">
+        <h2>1703 K 용융 경계</h2>
+        <div class="seg" id="model-mode" role="group" aria-label="단면 그래프 모델 선택">
+          <button type="button" data-mode="gpr">GPR</button>
+          <button type="button" data-mode="ann">ANN</button>
+          <button type="button" data-mode="both" aria-pressed="true">동시 비교</button>
+        </div>
+      </div>
+      <svg id="plot" viewBox="0 0 720 400" role="img" aria-label="용융부 단면 그래프"></svg>
+      <p id="fem-status" class="status"></p>
+      <div id="results" class="results"></div>
+      <p id="coords" class="coords"></p>
+      <small>가로축 y · 용접 중심선에서 좌우 거리 (mm) · 세로축 z · 재료 표면에서 아래로 잰 깊이 (mm) · 두 축 같은 축척</small>
+    </section>
+  </div>
+
+  <section id="bottom" aria-label="데이터 지표와 평가지표">
+    <div class="seg big" id="bottom-tabs" role="tablist">
+      <button type="button" data-tab="data" aria-pressed="true">데이터 지표</button>
+      <button type="button" data-tab="eval">평가지표</button>
+    </div>
+    <div id="tab-data"></div>
+    <div id="tab-eval" hidden>
+      <div class="seg" id="metric-tabs" role="tablist" aria-label="평가지표 선택">
+        <button type="button" data-metric="MAE" aria-pressed="true">MAE</button>
+        <button type="button" data-metric="RMSE">RMSE</button>
+        <button type="button" data-metric="MAPE">MAPE</button>
+        <button type="button" data-metric="P95">P95 APE</button>
+        <button type="button" data-metric="MAXAPE">최대 APE</button>
+        <button type="button" data-metric="WITHIN5">5% 이내 단면</button>
+        <button type="button" data-metric="PARITY">y = x 비교</button>
+        <button type="button" data-metric="XWISE">x별 오차</button>
+      </div>
+      <div id="metric-body"></div>
+    </div>
+  </section>
+
+  <footer>
+    열원 이동 구간 10~170 mm · 학습 44개 조건의 유효 단면 1,583개 · 검증 및 시험 각각 10개 조건 × 53개 위치(530개 단면) ·
+    모델: GPR <code>gpr_pchip_gpc_model.joblib</code> (run 20261203_234135_fixed_split_x36_relayout), ANN <code>SS400_ANN_GPR_CommonTargets/model.json</code> ·
+    결과는 FEM 해석 기준과의 일치도이며 실험 검증이 아닙니다.
+  </footer>
+</main>
+<div id="loading" class="loading">모델과 데이터를 불러오는 중…</div>
+<script src="assets/models.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
